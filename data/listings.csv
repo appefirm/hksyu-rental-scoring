@@ -1,0 +1,41 @@
+﻿Listing_ID,Property_Name,District,Target_Dest,Monthly_Rent,Unit_Price_SqFt,Saleable_Area,Building_Age,Elevator_Security,MTR_Walk_Mins,Commute_AM_HKSYU,Commute_PM_HKSYU,Commute_Off_HKSYU,Peak_Delay_Ratio_HKSYU,Commute_AM_Central,Commute_PM_Central,Commute_Off_Central,Peak_Delay_Ratio_Central,Supermarket_Walk_Mins,Restaurant_Density_5m,Nearest_Supermarket,Source_Platform,Source_URL,Captured_Date
+NP_001,和富中心,北角,Central,35000.0,44.0,795.0,43,2,6,21,21,21,1.0,20,20,20,1.0,1,0,fusion 和富中心店,House730,https://www.house730.com/en-us/rent-property-9279655/North-Point-Provident-Centre/,2026-11-30
+NP_002,港运城 (3房),北角,Central,34000.0,43.9,775.0,30,2,2,19,20,20,0.95,16,16,16,1.0,2,0,TaSTe 港运城店,28Hse,https://www.28hse.com/rent/apartment/property-2751454,2026-11-30
+NP_003,柏蔚山,北角,Central,31900.0,56.0,570.0,8,2,5,23,22,23,1.0,19,19,19,1.0,4,0,TaSTe 港运城店,Squarefoot,https://www.squarefoot.com.hk/en/rent/apartment/property-104298,2026-11-30
+NP_004,乐嘉中心,北角,Central,30000.0,42.3,709.0,38,2,1,19,20,19,1.0,13,13,13,1.0,3,0,TaSTe 港运城店,House730,https://www.house730.com/en-us/rent-property-9297648/North-Point-Roca-Centre/,2026-11-30
+NP_005,港运城 (1房),北角,Central,27800.0,52.3,532.0,30,2,2,19,20,20,0.95,16,16,16,1.0,2,0,TaSTe 港运城店,28Hse,https://www.28hse.com/rent/apartment/property-4046092,2026-11-30
+NP_006,君誉峰,北角,HKSYU,25500.0,69.9,365.0,6,1,1,19,20,22,0.86,14,14,14,1.0,4,0,惠康 明苑中心店,28Hse,https://www.28hse.com/rent/apartment/property-4117994,2026-11-30
+NP_007,富雅花园,北角,HKSYU,22800.0,51.1,446.0,42,2,4,22,21,22,1.0,18,18,18,1.0,3,0,惠康 健威坊店,28Hse,https://www.28hse.com/rent/apartment/property-4116538,2026-11-30
+NP_008,怡新洋楼,北角,HKSYU,21000.0,45.6,461.0,45,1,6,18,18,18,1.0,18,18,18,1.0,3,0,惠康 华懋交易广场店,House730,https://www.house730.com/en-us/rent-property-9337721/%E5%8C%97%E8%A7%92-%E6%80%A1%E6%96%B0%E6%B4%8B%E6%A8%93/,2026-11-30
+NP_009,百福花园,北角,HKSYU,19000.0,31.4,606.0,45,2,8,18,17,26,0.69,24,24,24,1.0,3,0,惠康 健威坊店,28Hse,https://www.28hse.com/rent/residential/property-1335258,2026-11-30
+NP_010,富兰苑,北角,HKSYU,18000.0,51.3,351.0,32,1,6,18,19,19,0.95,18,18,18,1.0,3,0,惠康 华懋交易广场店,28Hse,https://www.28hse.com/rent/apartment/property-4118006,2026-11-30
+NP_011,健威花园,北角,HKSYU,17500.0,38.4,456.0,47,2,4,21,20,21,1.0,17,17,17,1.0,2,0,惠康 健威坊店,28Hse,https://www.28hse.com/rent/residential/property-1582608,2026-11-30
+NP_012,宜安大厦,北角,HKSYU,16500.0,41.2,400.0,62,1,6,18,18,21,0.86,19,19,19,1.0,3,0,惠康 华懋交易广场店,House730,https://www.house730.com/en-us/rent-property-9339986/North-Point-Yee-On-Mansion/,2026-11-30
+NP_013,恒英大厦,北角,HKSYU,16200.0,45.3,358.0,53,1,6,16,16,16,1.0,16,16,16,1.0,1,0,惠康 华懋交易广场店,House730,https://www.house730.com/en-us/rent-property-9292559/North-Point-Hang-Ying-House/,2026-11-30
+NP_014,尚誉,北角,HKSYU,14200.0,84.0,169.0,8,1,7,18,18,18,1.0,18,18,18,1.0,3,0,fusion 和富中心店,House730,https://www.house730.com/en-us/rent-property-9338273/%E5%8C%97%E8%A7%92-%E5%B0%9A%E8%AD%BD/,2026-11-30
+NP_015,侨冠大厦,北角,HKSYU,11200.0,27.9,401.0,60,2,2,17,18,21,0.81,15,15,15,1.0,2,0,惠康 明苑中心店,28Hse,https://www.28hse.com/rent/apartment/property-4116412,2026-11-30
+NP_016,美轮大厦,北角,HKSYU,10400.0,65.0,160.0,67,1,1,18,19,19,0.95,13,13,13,1.0,2,0,惠康 明苑中心店,28Hse,https://www.28hse.com/rent/apartment/property-4117833,2026-11-30
+NP_017,仁德大厦,北角,HKSYU,9800.0,51.6,190.0,62,1,3,19,20,22,0.86,16,16,16,1.0,3,0,惠康 明苑中心店,28Hse,https://www.28hse.com/rent/apartment/property-4107478,2026-11-30
+NP_018,新都城大厦,北角,HKSYU,8900.0,44.5,200.0,59,2,1,19,20,22,0.86,14,14,14,1.0,2,0,惠康 明苑中心店,28Hse,https://www.28hse.com/rent/apartment/property-4113097,2026-11-30
+NP_019,北角大厦,北角,HKSYU,8500.0,32.7,260.0,67,1,8,22,22,23,0.96,22,19,16,1.38,4,0,惠康 健威坊店,House730,https://www.house730.com/en-us/rent-property-9253748/%E5%8C%97%E8%A7%92-%E5%8C%97%E8%A7%92%E5%A4%A7%E5%8E%A6/,2026-11-30
+NP_020,春秧街98-100号,北角,HKSYU,8100.0,40.5,200.0,59,1,5,20,19,22,0.91,18,18,18,1.0,4,0,惠康 华懋交易广场店,28Hse,https://www.28hse.com/rent/apartment/property-3849626,2026-11-30
+FH_001,富泽花园 (696尺),炮台山,Central,36000.0,51.7,696.0,45,2,7,13,13,12,1.08,18,18,18,1.0,8,0,惠康 康泽花园店,Squarefoot,https://www.squarefoot.com.hk/en/rent/apartment/property-104954,2026-11-30
+FH_002,城市花园 (835尺),炮台山,Central,35000.0,41.9,835.0,44,2,6,19,19,21,0.9,16,16,16,1.0,1,0,惠康 城市花园店,Squarefoot,https://www.squarefoot.com.hk/en/rent/apartment/property-74602,2026-11-30
+FH_003,DIVA,炮台山,Central,35000.0,69.0,507.0,11,1,6,12,12,12,1.0,17,17,17,1.0,1,0,惠康 北角水星街店,Midland,https://www.midland.com.hk/zh-hk/property/%E6%B8%AF%E5%B3%B6-%E5%8C%97%E8%A7%92-%E7%82%AE%E5%8F%B0%E5%B1%B1-DIVA%E9%AB%98%E5%B1%A4D%E5%AE%A4-M152050222,2026-11-30
+FH_004,维多利中心,炮台山,Central,35000.0,64.9,539.0,45,2,7,15,15,15,1.0,18,18,18,1.0,4,0,惠康 北角水星街店,Squarefoot,https://www.squarefoot.com.hk/en/rent/apartment/property-87983,2026-11-30
+FH_005,豪廷峰,炮台山,Central,32000.0,55.2,580.0,26,2,4,12,12,11,1.09,15,15,15,1.0,5,0,惠康 康泽花园店,Squarefoot,https://www.squarefoot.com.hk/en/rent/apartment/property-104517,2026-11-30
+FH_006,富泽花园 (645尺),炮台山,Central,32000.0,49.6,645.0,45,2,7,13,13,12,1.08,18,18,18,1.0,8,0,惠康 康泽花园店,House730,https://www.house730.com/en-us/rent-property-9324430/%E5%8C%97%E8%A7%92%E5%8D%8A%E5%B1%B1-%E5%AF%B6%E9%A6%AC%E5%B1%B1-%E5%AF%8C%E6%BE%A4%E8%8A%B1%E5%9C%92/,2026-11-30
+FH_007,海峰园,炮台山,Central,30000.0,47.4,633.0,38,2,5,16,16,16,1.0,15,15,15,1.0,1,0,百佳 海峰园店,28Hse,https://www.28hse.com/rent/apartment/property-4069196,2026-11-30
+FH_008,形品,炮台山,Central,30000.0,54.4,551.0,15,1,6,19,19,19,1.0,18,18,18,1.0,3,0,惠康 明苑中心店,Squarefoot,https://www.squarefoot.com.hk/en/rent/apartment/property-104772,2026-11-30
+FH_009,康泽花园 (574尺),炮台山,Central,29800.0,51.9,574.0,39,2,3,15,15,14,1.07,14,14,14,1.0,3,0,惠康 康泽花园店,Squarefoot,https://www.squarefoot.com.hk/en/rent/apartment/property-104546,2026-11-30
+FH_010,城市花园 (626尺),炮台山,Central,29000.0,46.3,626.0,44,2,6,19,19,21,0.9,16,16,16,1.0,1,0,惠康 城市花园店,Squarefoot,https://www.squarefoot.com.hk/en/rent/apartment/property-104915,2026-11-30
+FH_011,光超台,炮台山,Central,28000.0,53.1,527.0,48,2,3,14,14,13,1.08,14,14,14,1.0,3,0,惠康 康泽花园店,Midland,https://www.midland.com.hk/zh-hk/property/%E6%B8%AF%E5%B3%B6-%E5%8C%97%E8%A7%92-%E7%82%AE%E5%8F%B0%E5%B1%B1-%E5%85%89%E8%B6%85%E5%8F%B0B%E5%BA%A7%E4%BD%8E%E5%B1%A45%E5%AE%A4-M152059696,2026-11-30
+FH_012,缙景台,炮台山,Central,26000.0,54.4,478.0,24,2,4,12,12,12,1.0,15,15,15,1.0,2,0,惠康 北角水星街店,Squarefoot,https://www.squarefoot.com.hk/en/rent/apartment/property-88278,2026-11-30
+FH_013,维峯·浚汇,炮台山,HKSYU,24000.0,82.8,290.0,6,1,5,13,13,13,1.0,15,15,15,1.0,1,0,惠康 北角水星街店,Squarefoot,https://www.squarefoot.com.hk/en/rent/apartment/property-104544,2026-11-30
+FH_014,侨裕大厦,炮台山,HKSYU,24000.0,43.6,550.0,38,1,5,21,22,21,1.0,18,18,18,1.0,2,0,fusion 和富中心店,Squarefoot,https://www.squarefoot.com.hk/en/rent/apartment/property-104155,2026-11-30
+FH_015,康泽花园 (396尺),炮台山,HKSYU,20000.0,50.5,396.0,39,2,3,15,15,14,1.07,14,14,14,1.0,3,0,惠康 康泽花园店,Squarefoot,https://www.squarefoot.com.hk/en/rent/apartment/property-105533,2026-11-30
+FH_016,昌盛洋楼,炮台山,HKSYU,19500.0,58.2,335.0,47,1,4,10,10,10,1.0,15,15,15,1.0,2,0,惠康 北角水星街店,Midland,https://www.midland.com.hk/zh-hk/property/%E6%B8%AF%E5%B3%B6-%E5%8C%97%E8%A7%92-%E7%82%AE%E5%8F%B0%E5%B1%B1-%E6%98%8C%E7%9B%9B%E6%B4%8B%E6%A8%93%E9%AB%98%E5%B1%A4C%E5%AE%A4-M151963983/S-640571,2026-11-30
+FH_017,电气道102号,炮台山,HKSYU,16500.0,20.9,789.0,77,0,4,10,10,10,1.0,15,15,15,1.0,2,0,惠康 北角水星街店,House730,https://www.house730.com/en-us/rent-property-9281784/%E5%A4%A9%E5%90%8E-%E9%9B%BB%E6%B0%A3%E9%81%93102%E8%99%9F/,2026-11-30
+FH_018,恒宝大厦,炮台山,HKSYU,15000.0,65.8,228.0,46,1,5,11,11,11,1.0,16,16,16,1.0,1,0,惠康 北角水星街店,Squarefoot,https://www.squarefoot.com.hk/en/rent/apartment/property-92091,2026-11-30
+FH_019,兆年大厦,炮台山,HKSYU,12500.0,69.4,180.0,40,1,2,19,20,21,0.9,15,15,15,1.0,3,0,惠康 港涛轩店,Squarefoot,https://www.squarefoot.com.hk/en/rent/apartment/property-103921,2026-11-30
+FH_020,泰华大厦,炮台山,HKSYU,8600.0,61.4,140.0,62,1,5,11,11,11,1.0,16,16,16,1.0,1,0,惠康 北角水星街店,Squarefoot,https://www.squarefoot.com.hk/en/rent/apartment/property-105165,2026-11-30
