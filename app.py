@@ -1,9 +1,9 @@
-"""香港租房智能评分决策系统 · 主看板
+"""Smart Scoring & Decision-Making System for Rental Properties in Hong Kong · Main Dashboard
 
-启动：streamlit run app.py
+To launch: `streamlit run app.py`
 
-界面只负责三件事：收集参数、调用 src/scoring.py、把结果画出来。
-所有计算都在 src/ 里，方便测试与替换。
+The interface handles only three tasks: collecting parameters, invoking `src/scoring.py`, and visualizing the results.
+All calculations are performed within the `src/` directory, making them easy to test or replace.
 """
 
 from __future__ import annotations
@@ -104,7 +104,7 @@ st.markdown(
 
 
 def _seed_widgets(profile_key: str) -> None:
-    """把某个画像的 10 组参数写进各滑块的 session_state——滑块是唯一数据源。"""
+    """Write the 10 sets of parameters for a given profile into the `session_state` of the respective sliders—the sliders serve as the sole data source."""
     preset = default_params(profile_key)
     for ind in INDICATORS:
         st.session_state[f"en_{ind}"] = True
@@ -119,7 +119,7 @@ def _init_state() -> None:
         _seed_widgets(DEFAULT_PROFILE)
     else:
         base = default_params(st.session_state["profile"] if st.session_state["profile"] in PRESETS else DEFAULT_PROFILE)
-        for ind in INDICATORS:  # 兜底：热更新新增指标时不至于 KeyError
+        for ind in INDICATORS:  #Fail-safe: Prevents `KeyError` when new metrics are added via hot updates.
             st.session_state.setdefault(f"en_{ind}", True)
             st.session_state.setdefault(f"tgt_{ind}", float(base[ind]["target"]))
             st.session_state.setdefault(f"tol_{ind}", float(base[ind]["tolerance"]))
@@ -183,7 +183,7 @@ def kpi(label: str, value: str, sub: str = "") -> None:
     )
 
 
-# ---------------------------------------------------------------- 语言切换
+# ----------------------------------------------------------------
 
 _lang_spacer, _lang_slot = st.columns([0.70, 0.30])
 with _lang_slot:
@@ -193,7 +193,7 @@ with _lang_slot:
 _rev = {v: k for k, v in LANGS.items()}
 st.session_state["lang"] = _rev.get(_picked or LANGS[DEFAULT_LANG], DEFAULT_LANG)
 
-# ---------------------------------------------------------------- 顶部筛选
+# ----------------------------------------------------------------
 
 st.markdown(f'<div class="app-title">{t(PROJECT_TITLE)}</div>', unsafe_allow_html=True)
 st.markdown(
