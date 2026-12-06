@@ -1,7 +1,7 @@
-"""图表构建：雷达图、通勤周期、聚类散点、肘部法、相关性热力图。
+"""Chart construction: radar charts, commuting cycles, clustered scatter plots, the elbow method, and correlation heatmaps.
 
-统一放在这里，app.py 只负责布局，避免图表参数与样式散落在界面代码里。
-所有函数返回 plotly Figure，不直接渲染。
+These are consolidated here; `app.py` handles only the layout, ensuring that chart parameters and styling are not scattered throughout the UI code.
+All functions return a Plotly `Figure` object rather than rendering the charts directly.
 """
 
 from __future__ import annotations
