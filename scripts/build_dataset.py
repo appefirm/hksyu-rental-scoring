@@ -1,13 +1,12 @@
-"""构造 80 套香港租房示例数据集（可复现，seed=42）。
+"""Generate a sample dataset of 80 rental listings in Hong Kong (reproducible, seed=42).
 
-【数据性质】模拟数据，用于系统开发与演示：
-  - 屋苑 / 街道名取自真实香港物业与街道，便于阅读与汇报时对照；
-  - 租金、面积、楼龄按 2026 年市况量级构造，保证 租金/面积 = 尺价 内部自洽；
-  - 通勤时间由"线路 + 高峰期延误系数"模型估算（见 _commute），
-    后续可用真实采集值替换，或运行 scripts/fetch_google_commute.py 回填。
+[Data Characteristics] Simulated data, intended for system development and demonstration:
+- Estate and street names are drawn from actual Hong Kong properties and locations, facilitating easy reference during reviews or presentations.
+- Rental prices, floor areas, and building ages are modeled based on projected 2026 market conditions, ensuring internal consistency (i.e., Rent / Area = Price per unit area).
+- Commute times are estimated using a model based on "transit lines + peak-hour delay coefficients" (see `_commute`); these can later be replaced with real-world data or updated by running `scripts/fetch_google_commute.py`.
 
-运行：python3 scripts/build_dataset.py
-输出：data/listings.csv
+Execution: `python3 scripts/build_dataset.py`
+Output: `data/listings.csv`
 """
 
 from __future__ import annotations
