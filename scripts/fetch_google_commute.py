@@ -1,22 +1,22 @@
-"""用 Google Maps Directions API 回填真实通勤耗时（可选，需要 API Key）。
+"""Use the Google Maps Directions API to backfill actual commute times (optional; requires an API Key).
 
-用法：
-    export GOOGLE_MAPS_API_KEY=xxxx
-    python3 scripts/fetch_google_commute.py --dry-run          # 先看会改哪些行
-    python3 scripts/fetch_google_commute.py --district 北角    # 只回填一个片区
-    python3 scripts/fetch_google_commute.py --limit 3          # 试跑 3 条
+Usage:
+export GOOGLE_MAPS_API_KEY=xxxx
+python3 scripts/fetch_google_commute.py --dry-run          # Preview changes
+python3 scripts/fetch_google_commute.py --district North Point  # Backfill for a specific district only
+python3 scripts/fetch_google_commute.py --limit 3          # Test run for 3 entries
 
-流程：
-  1. 地理编码：Property_Name + District -> (lat, lng)，结果缓存到 data/coordinates.csv
-     （若该文件已存在则直接复用，可手工校正坐标后重跑）
-  2. 对每套房源 × 2 个目的地 × 3 个时段窗口调用 transit 路线规划
-  3. 写回 data/listings.csv 的 Commute_*/Peak_Delay_Ratio_* 列，其余列原样保留
+Process:
+1. Geocoding: Property_Name + District -> (lat, lng); results are cached in `data/coordinates.csv`.
+(If the file already exists, it will be reused; you may manually correct the coordinates and re-run the script.)
+2. For each property, query transit route options for 2 destinations across 3 specific time windows.
+3. Write the data back to the `Commute_*` and `Peak_Delay_Ratio_*` columns in `data/listings.csv`, while keeping all other columns unchanged.
 
-时段窗口固定为「下一个周二」的 08:30 / 18:00 / 14:00（香港时间），
-与 PRD §4.1 模式 A 的采集口径一致。
+The time windows are fixed to 08:30, 18:00, and 14:00 (Hong Kong Time) on the "next Tuesday,"
+consistent with the data collection methodology for "Mode A" as defined in PRD §4.1.
 
-注意：Google 的 transit duration 不含实时路况抖动，峰值拥堵体现在班次与等候上，
-因此回填后 Peak_Delay_Ratio 可能低于模型估算值——这是真实值，应据实使用。
+Note: Google’s transit duration does not account for real-time traffic fluctuations; instead, peak-hour congestion is reflected in transit schedules and wait times.
+Consequently, the `Peak_Delay_Ratio` values ​​obtained may be lower than the model's initial estimates—these are the actual observed values ​​and should be used as such.
 """
 
 from __future__ import annotations
