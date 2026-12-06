@@ -1,9 +1,9 @@
-"""香港租房智能评分决策系统 · 主看板
+"""Hong Kong Rental Scoring & Decision System - Main Dashboard.
 
-启动：streamlit run app.py
+Run: streamlit run app.py
 
-界面只负责三件事：收集参数、调用 src/scoring.py、把结果画出来。
-所有计算都在 src/ 里，方便测试与替换。
+This UI layer handles three responsibilities: collecting user parameters,
+calling `src/scoring.py`, and rendering charts/tables.
 """
 
 from __future__ import annotations
@@ -60,7 +60,7 @@ st.set_page_config(
 
 KIND_SYMBOL = {"upper": "≤", "lower": "≥", "step": "档"}
 
-# ---------------------------------------------------------------- 样式
+# ---------------------------------------------------------------- Styling
 
 st.markdown(
     """
@@ -100,11 +100,11 @@ st.markdown(
     unsafe_allow_html=True,
 )
 
-# ---------------------------------------------------------------- 状态
+# ---------------------------------------------------------------- Session State
 
 
 def _seed_widgets(profile_key: str) -> None:
-    """把某个画像的 10 组参数写进各滑块的 session_state——滑块是唯一数据源。"""
+    """Populate slider session_state from a preset profile (sliders are the single source of truth)."""
     preset = default_params(profile_key)
     for ind in INDICATORS:
         st.session_state[f"en_{ind}"] = True
@@ -119,7 +119,7 @@ def _init_state() -> None:
         _seed_widgets(DEFAULT_PROFILE)
     else:
         base = default_params(st.session_state["profile"] if st.session_state["profile"] in PRESETS else DEFAULT_PROFILE)
-        for ind in INDICATORS:  # 兜底：热更新新增指标时不至于 KeyError
+        for ind in INDICATORS:  # Fallback guard for newly added indicators during hot reload
             st.session_state.setdefault(f"en_{ind}", True)
             st.session_state.setdefault(f"tgt_{ind}", float(base[ind]["target"]))
             st.session_state.setdefault(f"tol_{ind}", float(base[ind]["tolerance"]))
@@ -183,7 +183,7 @@ def kpi(label: str, value: str, sub: str = "") -> None:
     )
 
 
-# ---------------------------------------------------------------- 语言切换
+# ---------------------------------------------------------------- Language Switcher
 
 _lang_spacer, _lang_slot = st.columns([0.70, 0.30])
 with _lang_slot:
@@ -193,7 +193,7 @@ with _lang_slot:
 _rev = {v: k for k, v in LANGS.items()}
 st.session_state["lang"] = _rev.get(_picked or LANGS[DEFAULT_LANG], DEFAULT_LANG)
 
-# ---------------------------------------------------------------- 顶部筛选
+# ---------------------------------------------------------------- Top Filters
 
 st.markdown(f'<div class="app-title">{t(PROJECT_TITLE)}</div>', unsafe_allow_html=True)
 st.markdown(
@@ -222,13 +222,13 @@ with f4:
 full = active_dataset(_combined(), dest_key)
 pool = apply_filters(full, max_rent=max_rent, districts=districts or DISTRICTS)
 
-# ---------------------------------------------------------------- 主体
+# ---------------------------------------------------------------- Main Body
 
 top_slot = st.container()
 left, right = st.columns([1.08, 1.42], gap="large")
 
 def _param_card(ind: str) -> None:
-    """单个指标的卡片：启用开关 + 目标值 / 容差 / 占比 三个滑块。"""
+    """Parameter card for one indicator: toggle + target / tolerance / weight sliders."""
     meta = INDICATOR_META[ind]
     kind = INDICATOR_KIND[ind]
     lo, hi, step = PARAM_BOUNDS[ind]["target"]
@@ -336,7 +336,7 @@ with top_slot:
             kpi(t("候选租金中位数"), f"HK${int(scored['Monthly_Rent'].median()):,}",
                 t("均价 HK${price}/尺").format(price=int(scored['Unit_Price_SqFt'].median())))
 
-# ---------------------------------------------------------------- 榜单
+# ---------------------------------------------------------------- Ranking Board
 
 with right:
     if scored.empty:
@@ -410,7 +410,7 @@ with right:
                 )
                 st.caption(t("「未达标扣分」= 权重 ×（1 − 满意度）。排最上面的就是这套房最吃亏的地方。"))
 
-# ---------------------------------------------------------------- 分析页
+# ---------------------------------------------------------------- Analysis Tabs
 
 tab1, tab2, tab3, tab4, tab5 = st.tabs(
     [t(x) for x in ["Top 3 对比", "通勤周期", "市场结构", "算法验证", "录入房源"]]

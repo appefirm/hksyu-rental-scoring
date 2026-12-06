@@ -1,4 +1,4 @@
-"""P5 新增模块的测试：敏感性情景 + 现场录入。"""
+"""Tests for sensitivity scenarios and live listing entry."""
 
 from __future__ import annotations
 

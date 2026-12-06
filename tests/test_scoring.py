@@ -1,4 +1,4 @@
-"""指标级评分引擎的单元测试。"""
+"""Unit tests for the indicator-level scoring engine."""
 
 from __future__ import annotations
 
@@ -28,7 +28,7 @@ def df():
     return active_dataset(load_listings(), "HKSYU")
 
 
-# ---------------------------------------------------------------- 满意度曲线
+# ---------------------------------------------------------------- Satisfaction Curves
 
 
 def test_upper_curve_hits_target_and_zero():
@@ -36,11 +36,11 @@ def test_upper_curve_hits_target_and_zero():
     t, tol = p["Monthly_Rent"]["target"], p["Monthly_Rent"]["tolerance"]
     u = utility(pd.Series([t - 5000, t, t * (1 + tol / 2), t * (1 + tol), t * 2]),
                 "Monthly_Rent", t, tol)
-    assert u.iloc[0] == 1.0                      # 预算内满分
-    assert u.iloc[1] == 1.0                      # 正好等于目标
-    assert abs(u.iloc[2] - 0.5) < 1e-9           # 容差中点半分
+    assert u.iloc[0] == 1.0                      # Within budget -> full score
+    assert u.iloc[1] == 1.0                      # Exactly at target
+    assert abs(u.iloc[2] - 0.5) < 1e-9           # Midpoint of tolerance -> 0.5
     assert u.iloc[3] == pytest.approx(0.0, abs=1e-9)
-    assert u.iloc[4] == 0.0                      # 远超目标归零
+    assert u.iloc[4] == 0.0                      # Well above target -> 0.0
 
 
 def test_lower_curve_is_mirror():
@@ -61,7 +61,7 @@ def test_step_curve_is_binary():
     assert u.tolist() == expected
 
 
-# ---------------------------------------------------------------- 权重
+# ---------------------------------------------------------------- Weights
 
 
 def test_weights_normalise_to_one():
@@ -90,7 +90,7 @@ def test_all_zero_weights_does_not_crash():
     assert (score == 0).all()
 
 
-# ---------------------------------------------------------------- 聚合
+# ---------------------------------------------------------------- Aggregation
 
 
 def test_saw_of_perfect_listing_is_100():
@@ -117,7 +117,7 @@ def test_all_methods_stay_in_range(df):
         assert s.between(0, 100).all(), method
 
 
-# ---------------------------------------------------------------- 排名与拆解
+# ---------------------------------------------------------------- Ranking & Breakdown
 
 
 def test_ranking_is_sorted_and_unique(df):
@@ -133,7 +133,7 @@ def test_profile_changes_the_winner(df):
 
 
 def test_dimension_scores_ignore_dimension_level_weight(df):
-    """维度子分只与维度内相对权重有关：把某个维度的所有指标整体放大，子分不该变。"""
+    """Dimension sub-scores depend only on within-dimension relative weights."""
     p1 = default_params("A")
     p2 = default_params("A")
     for ind in ("Peak_Commute_Time", "Peak_Delay_Ratio"):
@@ -150,7 +150,7 @@ def test_explain_covers_every_enabled_indicator(df):
     assert len(exp) == len(INDICATORS)
     assert exp["满意度"].between(0, 1).all()
     assert exp["权重"].sum() == pytest.approx(1.0)
-    # 扣分 = 权重 ×（1 − 满意度）
+    # Penalty = weight * (1 - satisfaction)
     assert np.allclose(exp["未达标扣分"], (1 - exp["满意度"]) * exp["权重"] * 100, atol=0.11)
 
 

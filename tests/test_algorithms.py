@@ -1,4 +1,4 @@
-"""算法层单元测试：python -m pytest tests -q"""
+"""Algorithm unit tests: python -m pytest tests -q"""
 
 from __future__ import annotations
 

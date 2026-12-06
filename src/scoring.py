@@ -1,16 +1,12 @@
-"""指标级参数化评分引擎。
+"""Indicator-level parameterized scoring engine.
 
-与旧版「4 个维度滑块 + 极差标准化」的区别：
+Each indicator carries its own satisfaction curve controlled by (target, tolerance, weight):
+    upper (<= target, e.g. rent)   x <= T -> 1; T < x <= T(1 + tau) -> linear to 0
+    lower (>= target, e.g. area)   x >= T -> 1; T(1 - tau) <= x < T -> linear to 0
+    step  (level met, e.g. lift)   x >= T -> 1; else 0
 
-旧版把"月租 12,000"和"月租 15,000"的差别交给全库极差决定，用户无法表达
-"我的预算就是 15,000，超过就难受"。新版让每个指标自带一条满意度曲线：
-
-    upper（不超过目标，如月租）  x ≤ T → 1；T < x ≤ T(1+τ) → 线性降到 0
-    lower（不低于目标，如面积）  x ≥ T → 1；T(1-τ) ≤ x < T → 线性降到 0
-    step （等级达标，如电梯）    x ≥ T → 1；否则 0
-
-用户同时决定每个指标的占比 w_j（自动归一化）与是否启用。
-聚合仍然默认用 TOPSIS（把 u 当标准化值、理想解 v⁺=w），另提供 SAW 与 WPM 作对照。
+Users also set each indicator's relative weight (auto-normalized) and toggle.
+Default aggregation uses TOPSIS (with v+ = w), alongside SAW and WPM baselines.
 """
 
 from __future__ import annotations
@@ -34,11 +30,11 @@ from src.config import (
 EPS = 1e-9
 
 
-# ---------------------------------------------------------------- 参数容器
+# ---------------------------------------------------------------- Parameter Container
 
 
 def default_params(profile: str = DEFAULT_PROFILE) -> dict[str, dict]:
-    """某个画像的完整参数表（全部启用）。"""
+    """Return full parameter dict for a preset profile (all enabled)."""
     base = copy.deepcopy(PRESET_PARAMS[profile])
     for ind in INDICATORS:
         base.setdefault(ind, {"target": 1.0, "tolerance": 0.5, "weight": 0})
@@ -51,7 +47,7 @@ def active_indicators(params: dict[str, dict]) -> list[str]:
 
 
 def normalized_weights(params: dict[str, dict]) -> pd.Series:
-    """把用户填的 0–100 占比归一化到和为 1；未启用/占比为 0 的指标权重为 0。"""
+    """Normalize user weights (0-100) to sum to 1; disabled/zero weights become 0."""
     raw = pd.Series(
         {
             ind: max(0.0, float(params[ind].get("weight", 0)))
@@ -68,7 +64,7 @@ def normalized_weights(params: dict[str, dict]) -> pd.Series:
 
 
 def params_frame(params: dict[str, dict]) -> pd.DataFrame:
-    """交给 st.data_editor 的扁平表。"""
+    """Build flat parameter table for st.data_editor."""
     rows = []
     for ind in INDICATORS:
         p = params[ind]
@@ -86,7 +82,7 @@ def params_frame(params: dict[str, dict]) -> pd.DataFrame:
 
 
 def frame_to_params(frame: pd.DataFrame, params: dict[str, dict]) -> dict[str, dict]:
-    """把界面编辑结果写回参数表（按行顺序对应 INDICATORS）。"""
+    """Write edited table rows back into the parameter dict (ordered by INDICATORS)."""
     out = copy.deepcopy(params)
     for i, ind in enumerate(INDICATORS):
         row = frame.iloc[i]
@@ -102,7 +98,7 @@ def _clamp_target(indicator: str, value: float) -> float:
     return float(np.clip(value, lo, hi))
 
 
-# ---------------------------------------------------------------- 满意度曲线
+# ---------------------------------------------------------------- Satisfaction Curves
 
 
 def utility(values: pd.Series, indicator: str, target: float, tolerance: float) -> pd.Series:
@@ -113,13 +109,13 @@ def utility(values: pd.Series, indicator: str, target: float, tolerance: float) 
     span = max(abs(target) * max(tolerance, 0.0), EPS)
     if kind == "upper":
         u = (target + span - x) / span
-    else:  # lower：越大越好
+    else:  # lower: higher is better
         u = (x - (target - span)) / span
     return u.clip(0.0, 1.0)
 
 
 def utility_matrix(df: pd.DataFrame, params: dict[str, dict]) -> pd.DataFrame:
-    """每套房子在每个启用指标上的满意度 u ∈ [0,1]；未启用的指标直接不出现。"""
+    """Compute satisfaction u in [0, 1] for each listing across enabled indicators."""
     data = {}
     for ind in active_indicators(params):
         p = params[ind]
@@ -129,11 +125,11 @@ def utility_matrix(df: pd.DataFrame, params: dict[str, dict]) -> pd.DataFrame:
     return pd.DataFrame(data, index=df.index)
 
 
-# ---------------------------------------------------------------- 聚合算子
+# ---------------------------------------------------------------- Aggregation Operators
 
 
 def aggregate(u: pd.DataFrame, w: pd.Series, method: str = "topsis") -> pd.Series:
-    """把满意度矩阵聚合成 0–100 分。"""
+    """Aggregate satisfaction matrix into 0-100 composite scores."""
     cols = [c for c in u.columns if w.get(c, 0.0) > 0]
     if not cols:
         return pd.Series(0.0, index=u.index)
@@ -144,7 +140,7 @@ def aggregate(u: pd.DataFrame, w: pd.Series, method: str = "topsis") -> pd.Serie
         return (uu.mul(ww, axis=1).sum(axis=1) * 100).clip(0, 100)
 
     if method == "wpm":
-        # 几何加权积：Π u_j^{w_j}，对任何一项为 0 都极其敏感
+        # Weighted product model: prod(u_j ^ w_j), heavily penalizes any zero score
         logs = np.log(uu.clip(lower=1e-6)).mul(ww, axis=1).sum(axis=1)
         return (np.exp(logs) * 100).clip(0, 100)
 
@@ -166,11 +162,11 @@ METHOD_LABELS = {
 }
 
 
-# ---------------------------------------------------------------- 维度子分
+# ---------------------------------------------------------------- Dimension Sub-Scores
 
 
 def dimension_scores(u: pd.DataFrame, w: pd.Series) -> pd.DataFrame:
-    """维度得分 = 该维度内启用指标的加权平均满意度 × 100（与维度间权重无关）。"""
+    """Dimension score = weighted mean satisfaction within that dimension * 100."""
     out = pd.DataFrame(index=u.index)
     for dim in DIMENSION_ORDER:
         cols = [c for c in DIMENSIONS[dim]["indicators"] if c in u.columns and w.get(c, 0) > 0]
@@ -182,7 +178,7 @@ def dimension_scores(u: pd.DataFrame, w: pd.Series) -> pd.DataFrame:
     return out
 
 
-# ---------------------------------------------------------------- 主入口
+# ---------------------------------------------------------------- Main Entry
 
 
 def score_listings(
@@ -190,7 +186,7 @@ def score_listings(
     params: dict[str, dict],
     method: str = "topsis",
 ) -> pd.DataFrame:
-    """给候选池打分并排名。返回原表 + Score / Rank / Dim_*。"""
+    """Score and rank candidate listings; returns df + Score / Rank / Dim_*."""
     if df.empty:
         return df.assign(Score=[], Rank=[], **{f"Dim_{k}": [] for k in DIMENSION_ORDER})
 
@@ -210,7 +206,7 @@ def score_listings(
 
 
 def explain_listing(df: pd.DataFrame, params: dict[str, dict], listing_id: str) -> pd.DataFrame:
-    """单套房源的指标级拆解：目标值、实际值、满意度、权重、加权贡献、扣分。"""
+    """Indicator-level breakdown: target, actual, satisfaction, weight, contribution, penalty."""
     row = df[df["Listing_ID"] == listing_id]
     if row.empty:
         return pd.DataFrame()
@@ -241,7 +237,7 @@ def explain_listing(df: pd.DataFrame, params: dict[str, dict], listing_id: str) 
 
 
 def weight_breakdown(params: dict[str, dict]) -> pd.DataFrame:
-    """按维度汇总当前权重，供展示"实际权重分布"。"""
+    """Aggregate current normalized weights by dimension."""
     w = normalized_weights(params)
     rows = []
     for dim in DIMENSION_ORDER:

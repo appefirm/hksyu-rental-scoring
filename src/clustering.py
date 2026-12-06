@@ -1,10 +1,11 @@
-"""K-Means 市场结构聚类与相关性分析（F5 Tab2）。
+"""K-Means market structure clustering and correlation analysis (F5 Tab 2).
 
-聚类特征（数值型，均先做 z-score 标准化）：
-    月租、尺价、实用面积、楼龄、电梯等级、步行港铁、早高峰耗时、高峰延误率
+Clustering features (numeric, z-score standardized):
+    Monthly_Rent, Unit_Price_SqFt, Saleable_Area, Building_Age,
+    Elevator_Security, MTR_Walk_Mins, Peak_Commute_Time, Peak_Delay_Ratio.
 
-早高峰耗时与延误率取「当前目的地」口径，因此切换目的地图时簇结构会随之重算，
-这与散点图坐标轴保持一致。
+Peak commute and delay ratio follow the active destination, so switching
+destinations recomputes cluster structure to stay consistent with scatter axes.
 """
 
 from __future__ import annotations
@@ -48,7 +49,7 @@ CLUSTER_TEMPLATES = {
     "大面积屋苑群": {"Saleable_Area": +1.0, "Elevator_Security": +0.8, "Building_Age": -0.6},
 }
 
-# 簇名兜底：用「最偏离全库均值」的特征拼一个描述性名字
+# Fallback cluster naming: combine the most distinctive features relative to dataset mean
 FEATURE_PHRASES = {
     ("Building_Age", +1): "高楼龄",
     ("Building_Age", -1): "新楼",
@@ -83,7 +84,7 @@ def standardize(df: pd.DataFrame, features: list[str] | None = None):
 
 
 def fit_kmeans(df: pd.DataFrame, k: int = KMEANS_K, seed: int = RANDOM_SEED):
-    """返回 (labels, model, X_scaled)。样本数不足时退化为每套一簇。"""
+    """Return (labels, model, X_scaled). Caps k at sample count if data is small."""
     k = int(max(2, k))
     X, _ = standardize(df)
     k = min(k, len(df))
@@ -93,7 +94,7 @@ def fit_kmeans(df: pd.DataFrame, k: int = KMEANS_K, seed: int = RANDOM_SEED):
 
 
 def elbow_scan(df: pd.DataFrame, k_range: range = range(2, 9), seed: int = RANDOM_SEED) -> pd.DataFrame:
-    """肘部法 + 轮廓系数，用于论证 K 的取值是否合理。"""
+    """Compute elbow SSE and silhouette score across k_range to validate K."""
     X, _ = standardize(df)
     rows = []
     for k in k_range:
@@ -112,7 +113,7 @@ def elbow_scan(df: pd.DataFrame, k_range: range = range(2, 9), seed: int = RANDO
 
 
 def cluster_profile(df: pd.DataFrame, labels) -> pd.DataFrame:
-    """各簇的原始量纲画像（中位数），用于命名与解读。"""
+    """Summarize median raw-scale attributes per cluster for interpretation."""
     work = df.copy()
     work["簇"] = labels
     agg = work.groupby("簇").agg(
@@ -129,11 +130,10 @@ def cluster_profile(df: pd.DataFrame, labels) -> pd.DataFrame:
 
 
 def name_clusters(df: pd.DataFrame, labels) -> dict[int, str]:
-    """给簇起可读名字。
+    """Assign readable cluster names.
 
-    K=3 时先按模板（老旧唐楼 / 高溢价纳米 / 大面积屋苑）贪心匹配；
-    匹配不上的簇改用「最偏离全库均值的两个特征」拼描述性名字，
-    其它 K 值一律走描述性命名，避免硬套语义产生误导。
+    For K=3, greedily match canonical market templates first; any unmatched
+    cluster (or other K values) falls back to descriptive feature-based names.
     """
     uniq = sorted(set(int(x) for x in labels))
     X, _ = standardize(df)
@@ -172,7 +172,7 @@ def name_clusters(df: pd.DataFrame, labels) -> dict[int, str]:
             ]
             assigned[c] = " · ".join(phrases[:2]) + "型"
         else:
-            # 各项都接近全库均值 —— 用「片区 + 价位 + 楼龄」描述这个"中间簇"
+            # Near global average across features -> describe mid-tier cluster by district, rent, and age
             sub = df[np.asarray(labels) == c]
             district = sub["District"].mode().iloc[0]
             rent = float(sub["Monthly_Rent"].median())
@@ -189,7 +189,7 @@ def correlation_matrix(df: pd.DataFrame, method: str = "pearson") -> pd.DataFram
 
 
 def label_dataframe(df: pd.DataFrame, k: int = KMEANS_K) -> tuple[pd.DataFrame, dict[int, str], pd.DataFrame]:
-    """一次性产出：带簇标签的数据、簇名映射、簇画像表。"""
+    """Return labeled DataFrame, cluster name mapping, and cluster profile table."""
     labels, _, _ = fit_kmeans(df, k=k)
     names = name_clusters(df, labels)
     work = df.copy()

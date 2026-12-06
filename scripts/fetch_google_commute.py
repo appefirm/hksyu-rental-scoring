@@ -1,22 +1,15 @@
-"""用 Google Maps Directions API 回填真实通勤耗时（可选，需要 API Key）。
+"""Backfill real commute durations using the Google Maps Directions API (optional).
 
-用法：
+Usage:
     export GOOGLE_MAPS_API_KEY=xxxx
-    python3 scripts/fetch_google_commute.py --dry-run          # 先看会改哪些行
-    python3 scripts/fetch_google_commute.py --district 北角    # 只回填一个片区
-    python3 scripts/fetch_google_commute.py --limit 3          # 试跑 3 条
+    python3 scripts/fetch_google_commute.py --dry-run
+    python3 scripts/fetch_google_commute.py --district <district>
+    python3 scripts/fetch_google_commute.py --limit 3
 
-流程：
-  1. 地理编码：Property_Name + District -> (lat, lng)，结果缓存到 data/coordinates.csv
-     （若该文件已存在则直接复用，可手工校正坐标后重跑）
-  2. 对每套房源 × 2 个目的地 × 3 个时段窗口调用 transit 路线规划
-  3. 写回 data/listings.csv 的 Commute_*/Peak_Delay_Ratio_* 列，其余列原样保留
-
-时段窗口固定为「下一个周二」的 08:30 / 18:00 / 14:00（香港时间），
-与 PRD §4.1 模式 A 的采集口径一致。
-
-注意：Google 的 transit duration 不含实时路况抖动，峰值拥堵体现在班次与等候上，
-因此回填后 Peak_Delay_Ratio 可能低于模型估算值——这是真实值，应据实使用。
+Workflow:
+  1. Geocode Property_Name + District -> (lat, lng), cached in data/coordinates.csv.
+  2. Query transit directions for each listing x 2 destinations x 3 time windows.
+  3. Update Commute_*/Peak_Delay_Ratio_* columns in data/listings.csv.
 """
 
 from __future__ import annotations
@@ -40,8 +33,8 @@ COORDS = ROOT / "data" / "coordinates.csv"
 
 HK_TZ = ZoneInfo("Asia/Hong_Kong")
 DEST_COORDS = {
-    "HKSYU": (22.2846, 114.1977),   # 树仁大学 宝马山慧翠道 10 号
-    "Central": (22.2819, 114.1582),  # 中环 皇后大道中
+    "HKSYU": (22.2846, 114.1977),   # HKSYU, 10 Wai Tsui Crescent, Braemar Hill
+    "Central": (22.2819, 114.1582), # Central, Queen's Road Central
 }
 WINDOWS = {"AM": (8, 30), "PM": (18, 0), "Off": (14, 0)}
 

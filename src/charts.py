@@ -1,7 +1,7 @@
-"""图表构建：雷达图、通勤周期、聚类散点、肘部法、相关性热力图。
+"""Chart builders: radar, commute cycle, cluster scatter, elbow curve, and heatmaps.
 
-统一放在这里，app.py 只负责布局，避免图表参数与样式散落在界面代码里。
-所有函数返回 plotly Figure，不直接渲染。
+Centralized here so `app.py` handles layout only. Every function returns
+a Plotly Figure without rendering directly.
 """
 
 from __future__ import annotations
@@ -46,11 +46,11 @@ def _rgba(hex_color: str, alpha: float) -> str:
     return f"rgba({r},{g},{b},{alpha})"
 
 
-# ---------------------------------------------------------------- F4 雷达图
+# ---------------------------------------------------------------- F4 Radar Chart
 
 
 def radar_figure(board: pd.DataFrame) -> go.Figure:
-    """Top3 四大维度雷达图（0-100 固定量程）。"""
+    """Top-3 four-dimension radar chart with fixed 0-100 radial range."""
     labels = [t(DIMENSIONS[k]["label"]) for k in DIMENSION_ORDER]
     theta = labels + [labels[0]]
 
@@ -97,11 +97,11 @@ def radar_figure(board: pd.DataFrame) -> go.Figure:
     return fig
 
 
-# ---------------------------------------------------------------- F5-Tab1 通勤周期
+# ---------------------------------------------------------------- F5-Tab1 Commute Cycle
 
 
 def commute_cycle_figure(df: pd.DataFrame) -> go.Figure:
-    """片区三时段通勤耗时折线 + 早高峰延误倍数条形。"""
+    """District 3-window commute line chart + peak delay multiplier bar chart."""
     periods = [
         ("Peak_Commute_Time", t("早高峰 8:30")),
         ("OffPeak_Commute_Time", t("平峰 14:00")),
@@ -169,11 +169,11 @@ def commute_cycle_figure(df: pd.DataFrame) -> go.Figure:
     return fig
 
 
-# ---------------------------------------------------------------- F5-Tab2 聚类
+# ---------------------------------------------------------------- F5-Tab2 Clustering
 
 
 def cluster_scatter(df: pd.DataFrame) -> go.Figure:
-    """月租 × 早高峰，颜色=簇，点大小=实用面积。"""
+    """Monthly rent vs. AM commute scatter plot (color = cluster, size = area)."""
     fig = go.Figure()
     names = sorted(df["Cluster_Name"].unique())
     palette = ["#2E86AB", "#E4572E", "#2FA37C", "#E8A33D", "#8E6BBF", "#6B7280", "#D946A0"]
@@ -222,7 +222,7 @@ def cluster_scatter(df: pd.DataFrame) -> go.Figure:
 
 
 def elbow_figure(curve: pd.DataFrame, chosen_k: int) -> go.Figure:
-    """肘部法：SSE 与轮廓系数双轴，标出当前 K。"""
+    """Dual-axis elbow curve (SSE and silhouette score) marking current K."""
     fig = make_subplots(specs=[[{"secondary_y": True}]])
     fig.add_trace(
         go.Scatter(
@@ -270,7 +270,7 @@ def elbow_figure(curve: pd.DataFrame, chosen_k: int) -> go.Figure:
 
 
 def correlation_heatmap(corr: pd.DataFrame) -> go.Figure:
-    """相关性热力图，格内标注系数。"""
+    """Annotated Pearson correlation heatmap."""
     labels = [INDICATOR_META.get(c, {}).get("label", c) for c in corr.columns]
     z = corr.values
     text = [[f"{v:.2f}" for v in row] for row in z]
@@ -310,10 +310,10 @@ def bump_figure(
     clip_at: int = 15,
     max_lines: int = 12,
 ) -> go.Figure:
-    """名次流动图：横轴 = 偏好情景，纵轴 = 名次（1 在顶部）。
+    """Rank flow bump chart: x-axis = preference scenarios, y-axis = rank (1 at top).
 
-    只画「在某个情景进过前三」的房源（也就是所有当过榜首/榜眼的竞争者）；
-    掉出 clip_at 的名次会被压到底部一条虚线，一眼看出这套房在某个偏好下彻底出局。
+    Plots only listings that entered the top-k in at least one scenario;
+    ranks beyond `clip_at` are clipped to the bottom dotted baseline.
     """
     scenarios = list(ranks.columns)
     in_top = ranks.index[(ranks <= top_k).any(axis=1)]
@@ -337,7 +337,7 @@ def bump_figure(
             texts[-1] = f"{prop_label}·{int(last)}"
             pos = "middle right"
         else:
-            # 最后掉出榜外的线，把名字标在它最好的那一刻，避免底部挤成一团
+            # Label dropped lines at their best rank to avoid crowding at the bottom
             best_i = int(real.values.argmin())
             texts[best_i] = prop_label
             pos = "top center"
@@ -395,11 +395,11 @@ def bump_figure(
     return fig
 
 
-# ---------------------------------------------------------------- 稳健性：重合度矩阵
+# ---------------------------------------------------------------- Robustness: Overlap Matrix
 
 
 def overlap_heatmap(mat: pd.DataFrame, k: int = 10) -> go.Figure:
-    """情景两两之间的 Top-k 重合数热力图（对角线留空，避免占满色阶）。"""
+    """Pairwise Top-k overlap count heatmap across scenarios (diagonal left blank)."""
     z = mat.to_numpy(dtype=float).copy()
     np.fill_diagonal(z, np.nan)
     labels = np.where(np.isnan(z), "", np.nan_to_num(z).astype(int).astype(str))
@@ -440,11 +440,11 @@ def overlap_heatmap(mat: pd.DataFrame, k: int = 10) -> go.Figure:
     return fig
 
 
-# ---------------------------------------------------------------- 满意度曲线
+# ---------------------------------------------------------------- Satisfaction Curves
 
 
 def satisfaction_grid(df: pd.DataFrame, params: dict, ncols: int = 3) -> go.Figure:
-    """每个启用指标的满意度曲线 u(x)：实线是用户的评分函数，散点是真实房源落在哪。"""
+    """Satisfaction curve u(x) per enabled indicator with actual listing scatter."""
     from src.scoring import active_indicators, utility
 
     inds = active_indicators(params)

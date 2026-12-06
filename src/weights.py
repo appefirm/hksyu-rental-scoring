@@ -1,8 +1,8 @@
-"""动态偏好权重：画像 p_k ∈ [1,10] -> 一级维度权重 -> 二级指标权重。
+"""Dynamic preference weights: profile p_k in [1, 10] -> dimension weights -> indicator weights.
 
-PRD §4.2 第二步：
-  w_k = p_k / Σp
-  w_j = w_k / m_k        （同维度子指标默认等权）
+PRD §4.2 Step 2:
+  w_k = p_k / sum(p)
+  w_j = w_k / m_k        (equal split among indicators within the same dimension)
 """
 
 from __future__ import annotations
@@ -13,7 +13,7 @@ from src.config import DIMENSION_ORDER, DIMENSIONS, PREF_MAX, PREF_MIN
 
 
 def clamp_preferences(p: dict[str, float]) -> dict[str, float]:
-    """把用户输入夹到 [1,10]，并补齐缺失维度。"""
+    """Clamp user inputs to [1, 10] and fill any missing dimensions."""
     return {
         k: float(min(PREF_MAX, max(PREF_MIN, p.get(k, 1))))
         for k in DIMENSION_ORDER
@@ -27,7 +27,7 @@ def dimension_weights(p: dict[str, float]) -> dict[str, float]:
 
 
 def indicator_weights(w_dim: dict[str, float]) -> dict[str, float]:
-    """把一级权重均摊到各维度下的采集指标。"""
+    """Distribute dimension weights evenly across each dimension's indicators."""
     out: dict[str, float] = {}
     for k in DIMENSION_ORDER:
         inds = DIMENSIONS[k]["indicators"]
@@ -37,7 +37,7 @@ def indicator_weights(w_dim: dict[str, float]) -> dict[str, float]:
 
 
 def weights_frame(p: dict[str, float]) -> pd.DataFrame:
-    """界面展示用：维度、偏好强度、维度权重、子指标及其权重。"""
+    """Build summary table of dimensions, preferences, and weights for UI display."""
     p = clamp_preferences(p)
     w_dim = dimension_weights(p)
     w_ind = indicator_weights(w_dim)
@@ -66,11 +66,10 @@ def w_dim_sum(w_dim: dict[str, float]) -> float:
 
 
 def preferences_from_shares(shares: dict[str, float]) -> dict[str, float]:
-    """按目标维度权重反推偏好强度 p（令最大者为 10）。
+    """Back-calculate preference intensities p from target dimension shares (max = 10).
 
-    敏感性实验需要「通勤占 70%」这类精确情景，而 p 是整数滑块值凑不出整数百分比，
-    因此直接给定 w_k，再由 w_k = p_k / Σp 反解：p_k = 10 · w_k / max(w)。
-    只要最小份额不低于最大份额的 1/10，得到的 p 就仍在 [1,10] 内。
+    Sensitivity experiments require exact scenarios like 'commute 70%', which
+    integer sliders cannot represent directly. Given w_k, solve p_k = 10 * w_k / max(w).
     """
     peak = max(shares.values())
     return {k: 10.0 * shares[k] / peak for k in DIMENSION_ORDER}

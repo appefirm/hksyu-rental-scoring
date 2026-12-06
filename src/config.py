@@ -1,7 +1,7 @@
-"""全局配置：维度、指标、方向、画像预设。
+"""Global configuration: dimensions, indicators, directions, and preset profiles.
 
-本文件是"数据字典"的代码化表达：所有指标的方向、单位、所属维度都集中在此，
-评分引擎、图表、界面均从这里读取，避免各处硬编码不一致。
+Code-level data dictionary centralizing indicator directions, units, and
+dimension mappings so the scoring engine, charts, and UI stay consistent.
 """
 
 from __future__ import annotations
@@ -9,13 +9,13 @@ from __future__ import annotations
 PROJECT_TITLE = "香港租房智能评分决策系统"
 PROJECT_SUBTITLE = "HKSYU & HK Island Edition · 动态多维加权 + TOPSIS"
 
-# ---------------------------------------------------------------- 通勤目的地
+# ---------------------------------------------------------------- Commute Destinations
 DESTINATIONS: dict[str, str] = {
     "HKSYU": "香港树仁大学（宝马山慧翠道）",
     "Central": "中环核心商业区",
 }
 
-# ---------------------------------------------------------------- 片区
+# ---------------------------------------------------------------- Districts
 DISTRICTS: list[str] = ["北角", "炮台山"]
 DEFAULT_DISTRICTS: list[str] = ["北角", "炮台山"]
 
@@ -27,7 +27,7 @@ DISTRICT_CODE: dict[str, str] = {
     "湾仔": "WC",
 }
 
-# ---------------------------------------------------------------- 维度定义
+# ---------------------------------------------------------------- Dimension Definitions
 DIMENSION_ORDER: list[str] = ["cost", "quality", "commute", "life"]
 
 DIMENSIONS: dict[str, dict] = {
@@ -53,7 +53,7 @@ DIMENSIONS: dict[str, dict] = {
     },
 }
 
-# 指标方向：+1 越大越好，-1 越小越好
+# Indicator direction: +1 higher is better, -1 lower is better
 DIRECTION: dict[str, int] = {
     "Monthly_Rent": -1,
     "Saleable_Area": +1,
@@ -63,10 +63,10 @@ DIRECTION: dict[str, int] = {
     "Supermarket_Walk_Mins": -1,
 }
 
-# 参与评分的 6 个核心指标（顺序 = 维度顺序 → 维度内顺序）
+# Six core scoring indicators (ordered by dimension -> within-dimension order)
 INDICATORS: list[str] = [j for k in DIMENSION_ORDER for j in DIMENSIONS[k]["indicators"]]
 
-# 指标展示元数据：中文名、单位、小数位
+# Display metadata: label, unit, and decimal places
 INDICATOR_META: dict[str, dict] = {
     "Monthly_Rent": {"label": "月租", "unit": "HKD", "decimals": 0},
     "Unit_Price_SqFt": {"label": "实用尺价", "unit": "HKD/尺", "decimals": 0},
@@ -84,8 +84,8 @@ INDICATOR_META: dict[str, dict] = {
 
 ELEVATOR_LABELS: dict[int, str] = {0: "唐楼", 1: "单幢洋楼", 2: "屋苑/洋楼"}
 
-# ---------------------------------------------------------------- 画像预设
-# 对应 PRD §2 三类典型租客，p_k ∈ [1, 10]
+# ---------------------------------------------------------------- Preset Personas
+# Three typical tenant profiles (PRD §2), p_k in [1, 10]
 PRESETS: dict[str, dict] = {
     "A": {
         "name": "赶早八学生党",
@@ -107,14 +107,14 @@ PRESETS: dict[str, dict] = {
     },
 }
 
-# 默认权重强度（画像 A）
+# Default preference intensities (Profile A)
 DEFAULT_P: dict[str, int] = dict(PRESETS["A"]["p"])
 
-# ---------------------------------------------------------------- 指标级参数模型
-# 每个指标的"满意度曲线"形状：
-#   upper —— 越低越好，target 是容忍上限（月租、通勤、延误、楼龄……）
-#   lower —— 越高越好，target 是期望下限（面积、餐饮密度）
-#   step  —— 等级型，target 是"可接受的最低等级"，达标 1 分、不达标 0 分
+# ---------------------------------------------------------------- Indicator-Level Parameter Model
+# Satisfaction curve shapes per indicator:
+#   upper -- lower is better; target is the tolerable ceiling (rent, commute, delay, etc.)
+#   lower -- higher is better; target is the desired floor (floor area)
+#   step  -- binary threshold; target is the minimum acceptable level (1 if met else 0)
 INDICATOR_KIND: dict[str, str] = {
     "Monthly_Rent": "upper",
     "Saleable_Area": "lower",
@@ -130,10 +130,10 @@ KIND_LABELS: dict[str, str] = {
     "step": "等级达标",
 }
 
-# 参数默认值：每个画像一套 (target, tolerance, weight)，合计 100
-# target/tolerance 按北角+炮台山 40 套真实房源与 Google Maps 真实通勤分布校准
+# Default parameters per profile: (target, tolerance, weight), summing to 100
+# Calibrated to the 40 real North Point & Fortress Hill listings and Google Maps transit data
 PRESET_PARAMS: dict[str, dict[str, dict]] = {
-    "A": {  # 赶早八学生党：通勤压倒一切，预算中等
+    "A": {  # Early-class student: commute dominates, moderate budget
         "Monthly_Rent": {"target": 15000, "tolerance": 0.35, "weight": 26},
         "Saleable_Area": {"target": 280, "tolerance": 0.35, "weight": 10},
         "Elevator_Security": {"target": 1, "tolerance": 0.0, "weight": 8},
@@ -141,7 +141,7 @@ PRESET_PARAMS: dict[str, dict[str, dict]] = {
         "Peak_Delay_Ratio": {"target": 1.00, "tolerance": 0.20, "weight": 14},
         "Supermarket_Walk_Mins": {"target": 3, "tolerance": 1.00, "weight": 8},
     },
-    "B": {  # 预算敏感合租党：租金是绝对主角
+    "B": {  # Budget-sensitive sharer: monthly rent is top priority
         "Monthly_Rent": {"target": 12000, "tolerance": 0.40, "weight": 46},
         "Saleable_Area": {"target": 220, "tolerance": 0.40, "weight": 10},
         "Elevator_Security": {"target": 1, "tolerance": 0.0, "weight": 5},
@@ -149,7 +149,7 @@ PRESET_PARAMS: dict[str, dict[str, dict]] = {
         "Peak_Delay_Ratio": {"target": 1.02, "tolerance": 0.25, "weight": 10},
         "Supermarket_Walk_Mins": {"target": 4, "tolerance": 1.00, "weight": 8},
     },
-    "C": {  # 品质宅家生活党：面积、电梯安保与超市便利
+    "C": {  # Quality nester: floor area, lift security, and supermarket access
         "Monthly_Rent": {"target": 28000, "tolerance": 0.40, "weight": 15},
         "Saleable_Area": {"target": 500, "tolerance": 0.45, "weight": 36},
         "Elevator_Security": {"target": 2, "tolerance": 0.0, "weight": 18},
@@ -161,7 +161,7 @@ PRESET_PARAMS: dict[str, dict[str, dict]] = {
 
 DEFAULT_PROFILE = "A"
 
-# 每个参数的可调范围（用于界面输入框）
+# Adjustable target bounds (min, max, step) for UI inputs
 PARAM_BOUNDS: dict[str, dict] = {
     "Monthly_Rent": {"target": (3000, 60000, 500)},
     "Saleable_Area": {"target": (80, 900, 10)},
@@ -171,9 +171,9 @@ PARAM_BOUNDS: dict[str, dict] = {
     "Supermarket_Walk_Mins": {"target": (1, 30, 1)},
 }
 
-# ---------------------------------------------------------------- 算法参数
-PREF_MIN, PREF_MAX = 1, 10          # 滑块范围
-CROWDING_ALPHA = 0.5                # 周期性拥堵惩罚系数 α（PRD §4.1 模式 A）
-DEFAULT_MAX_RENT = 20000            # 默认月租硬上限
-KMEANS_K = 3                        # 聚类簇数
+# ---------------------------------------------------------------- Algorithm Parameters
+PREF_MIN, PREF_MAX = 1, 10          # Slider range
+CROWDING_ALPHA = 0.5                # Periodic crowding penalty coefficient alpha (PRD §4.1)
+DEFAULT_MAX_RENT = 20000            # Default hard monthly rent cap
+KMEANS_K = 3                        # Default number of K-Means clusters
 RANDOM_SEED = 42

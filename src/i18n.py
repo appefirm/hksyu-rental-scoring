@@ -1,10 +1,10 @@
-"""界面文案的简体 / 繁體 / English 三语切换。
+"""Trilingual UI localization: Simplified Chinese / Traditional Chinese / English.
 
-设计取舍：
-- 用**简体原文本身当 key**，而不是发明一套 `key.from.somewhere` 的命名空间。
-  app.py 里直接写 `t("通勤目的地")`，简中模式下原样返回，读代码时不用来回跳文件。
-- 繁體字典存放在 `src/locales/zh-Hant.json`，以简体 key 为基准采用香港常用繁體字形。
-- `t()` 查不到就当简体返回，缺翻译只会露出中文，不会崩。
+Design notes:
+- Uses Simplified Chinese source strings directly as lookup keys instead of
+  abstract key namespaces so UI code stays readable.
+- Traditional Chinese entries are stored in `src/locales/zh-Hant.json`.
+- Missing translations fall back to the input string safely.
 """
 
 from __future__ import annotations
@@ -18,14 +18,14 @@ LOCALE_DIR = Path(__file__).with_name("locales")
 LANGS: dict[str, str] = {"zht": "繁體", "zh": "简体", "en": "EN"}
 DEFAULT_LANG = "zht"
 
-# --------------------------------------------------------------------- 英译
+# --------------------------------------------------------------------- English Translations
 
 EN: dict[str, str] = {
-    # 页面骨架
+    # Page layout
     "香港租房智能评分决策系统": "HK Rental Scoring System",
     "指标级参数化评分 · 目标值 → 满意度曲线 → 权重归一化 → TOPSIS 聚合":
         "Indicator-level scoring · target → satisfaction curve → normalised weights → TOPSIS",
-    # 顶部筛选
+    # Top filters
     "通勤目的地": "Commute to",
     "月租上限（HKD）": "Rent cap (HKD)",
     "硬性筛选：高于此价的房源不进入候选池":
@@ -33,16 +33,16 @@ EN: dict[str, str] = {
     "意向片区": "Districts",
     "全部片区": "All districts",
     "榜单条数": "Rows",
-    # 目的地
+    # Destinations
     "香港树仁大学（宝马山慧翠道）": "HKSYU (Braemar Hill)",
     "中环核心商业区": "Central CBD",
-    # 片区
+    # Districts
     "北角": "North Point",
     "炮台山": "Fortress Hill",
     "鲗鱼涌": "Quarry Bay",
     "红磡": "Hung Hom",
     "湾仔": "Wan Chai",
-    # 画像
+    # Profiles
     "赶早八学生党": "Early-class student",
     "预算敏感合租党": "Budget sharer",
     "品质宅家生活党": "Quality nester",
@@ -51,12 +51,12 @@ EN: dict[str, str] = {
     "品质党": "Nester",
     "重置": "Reset",
     "已手动调整 → 自定义画像": "Manually adjusted → custom profile",
-    # 维度
+    # Dimensions
     "预算成本": "Cost",
     "居住品质": "Quality",
     "动态通勤": "Commute",
     "生活便利": "Lifestyle",
-    # 指标
+    # Indicators
     "月租": "Rent",
     "实用尺价": "Price / sq ft",
     "实用面积": "Area",
@@ -68,12 +68,12 @@ EN: dict[str, str] = {
     "超市步行": "Supermarket walk",
     "5 分钟餐饮": "Dining within 5 min",
     "5分钟餐饮": "Dining (5 min)",
-    # 形状
+    # Curve shapes
     "不超过目标": "≤ target",
     "不低于目标": "≥ target",
     "等级达标": "meets level",
     "档": "lvl",
-    # 参数面板
+    # Parameter panel
     "指标仪表盘": "Indicator board",
     "拖动滑块即时生效，右侧榜单同步重排":
         "Drag a slider — the ranking on the right re-sorts instantly",
@@ -100,7 +100,7 @@ EN: dict[str, str] = {
     "满意度曲线加权后的 0–100 分": "0–100 after weighting",
     "候选租金中位数": "Median rent",
     "均价 HK${price}/尺": "avg HK${price}/sq ft",
-    # 榜单
+    # Ranking board
     "推荐榜 · Top {n}": "Ranking · Top {n}",
     "维度分 = 该维度内启用指标的加权平均满意度（0–100），与维度之间的权重无关":
         "Dimension score = weighted-average satisfaction inside that dimension (0–100), independent of between-dimension weights",
@@ -119,7 +119,7 @@ EN: dict[str, str] = {
     "%d 尺": "%d sq ft",
     "%d 年": "%d yr",
     "没有可展示的房源。": "Nothing to show.",
-    # 图表与补充
+    # Charts and units
     "通勤周期：同一条路，早晚差多少": "Commute cycle: how much does the clock cost?",
     "为什么是「{name}」——指标级拆解": "Why {name} — indicator breakdown",
     "三时段通勤耗时（片区中位数）": "Median commute time by district",
@@ -142,7 +142,7 @@ EN: dict[str, str] = {
     "级": "level",
     "当前筛选条件下没有房源，请放宽月租上限或增加片区。":
         "No listing matches these filters — raise the rent cap or add districts.",
-    # 拆解
+    # Breakdown
     "指标": "Indicator",
     "实际值": "Actual",
     "满意度": "Satisfaction",
@@ -153,26 +153,26 @@ EN: dict[str, str] = {
     "没有可拆解的启用指标。": "No enabled indicator to break down.",
     "「未达标扣分」= 权重 ×（1 − 满意度）。排最上面的就是这套房最吃亏的地方。":
         "Penalty = weight × (1 − satisfaction). Whatever sits on top is where this listing hurts most.",
-    # Tab 名
+    # Tab names
     "Top 3 对比": "Top 3",
     "通勤周期": "Commute cycle",
     "市场结构": "Market structure",
     "算法验证": "Algorithm",
     "录入房源": "Add listing",
-    # 雷达
+    # Radar chart
     "三甲房源的维度画像": "Dimension profile of the top 3",
     "四个轴是各维度的加权平均满意度（0–100），面积越大越强，「凹陷处」就是短板。":
         "Each axis is weighted-average satisfaction per dimension (0–100). The dent is the weak spot.",
     "最强维度": "Strongest",
     "最弱维度": "Weakest",
     "没有候选房源。": "No candidates.",
-    # 通勤
+    # Commute cycle
     "片区三时段通勤": "Commute by district and time window",
     "目的地固定为「{dest}」。左图是片区三时段的中位耗时，"
     "右图是早高峰相对平峰的放大倍数 γ——「住得近」之外，第二条被低估的通勤成本。":
         "Destination fixed to {dest}. Left: median travel time per district across three windows. "
         "Right: peak-to-off-peak multiplier γ — the second, often ignored commute cost.",
-    # 市场结构
+    # Market structure
     "市场结构：{n} 套房真的只有三种活法吗": "Market structure: only three ways to live in {n} listings?",
     "市场结构：{n} 套房真的只有三种活法吗？": "Market structure: only three ways to live in {n} listings?",
     "K-Means 在标准化后的 8 个特征（月租、尺价、面积、楼龄、电梯、步行港铁、早高峰、延误率）上聚类。":
@@ -194,7 +194,7 @@ EN: dict[str, str] = {
     "中位楼龄": "Median age",
     "中位早高峰": "Median AM",
     "主流片区": "Main district",
-    # 聚类簇名与动态短语
+    # Cluster names and dynamic phrases
     "老旧小户型唐楼群": "Older compact walk-ups",
     "高溢价纳米单位": "High-psf nano flats",
     "大面积屋苑群": "Spacious housing estates",
@@ -217,7 +217,7 @@ EN: dict[str, str] = {
     "中价": "mid-priced",
     "旧楼": "older blocks",
     "楼宇": "blocks",
-    # 算法页
+    # Algorithm tab
     "回答三个问题：你的参数把每个指标打成了什么曲线？换一种聚合算子结论变不变？换一套偏好名次怎么动？":
         "Three questions: what curve does each indicator become? Does the conclusion survive a different aggregator? "
         "How do ranks move when preferences change?",
@@ -248,7 +248,7 @@ EN: dict[str, str] = {
     "④ 情景之间的 Top-10 重合度": "④ Top-10 overlap between scenarios",
     "格子是两种偏好下前十名相同的套数；自己与自己留空。0 表示前十名完全换血。":
         "Each cell counts listings shared by both top-10 lists. Diagonal left blank. 0 means a total reshuffle.",
-    # 录入
+    # Live entry
     "现场录入一套新房源": "Add a listing on the spot",
     "Q&A 时听到一套房源，当场录进来、立刻参与排名。只知道片区和租金也能录——"
     "其余指标用「同片区 + 同类型」房源的中位数补齐，录入表里会标出哪些是估算值。":
@@ -279,12 +279,12 @@ EN: dict[str, str] = {
         "New rows live only in this session; data/listings.csv is untouched. Download the CSV to keep them.",
     "还没有录入房源。填完上面点「加入候选池」即可，它会立刻出现在排行榜里。":
         "Nothing added yet. Fill the form and hit add — it appears in the ranking at once.",
-    # 楼宇类型
+    # Building types
     "唐楼": "Walk-up",
     "单幢洋楼": "Single block",
     "屋苑/洋楼": "Estate / block",
     "屋苑": "Estate",
-    # 80 套房源与街道名称（香港通用英译）
+    # Legacy property and street names (HK English)
     "健威花园": "Healthy Gardens",
     "和富中心": "Provident Centre",
     "港运城": "Island Place",
@@ -365,7 +365,7 @@ EN: dict[str, str] = {
     "石水渠街 30 号": "30 Stone Nullah Lane",
     "交加街 8 号": "8 Cross Street",
     "湾仔道 120 号": "120 Wan Chai Road",
-    # 真实可溯源数据新增文案与房源名（北角 20 套 + 炮台山 20 套）
+    # Verified real listings and provenance labels (North Point 20 + Fortress Hill 20)
     "数据来源：28Hse / Squarefoot / House730 / 美联物业实时放盘 + Google Maps 路线规划（2026-11-30 采集）":
         "Sources: live listings from 28Hse / Squarefoot / House730 / Midland + Google Maps transit (captured 2026-11-30)",
     "来源": "Source",
@@ -430,7 +430,7 @@ def current_lang() -> str:
 
 
 def t(text: str) -> str:
-    """把简体原文翻成当前语言；查不到就原样返回。"""
+    """Translate Simplified Chinese text into the active language; fallback to input."""
     lang = current_lang()
     if lang == "zh":
         return text
@@ -442,7 +442,7 @@ _MID_CLUSTER_RE = re.compile(r"^(北角|炮台山|鲗鱼涌|红磡|湾仔)(低�
 
 
 def t_cluster(name: str) -> str:
-    """翻译聚类簇名（兼容固定模板名与 K 变化时的动态拼接名）。"""
+    """Translate cluster names (supports both fixed templates and dynamic K names)."""
     lang = current_lang()
     if lang == "zh":
         return name
@@ -450,13 +450,13 @@ def t_cluster(name: str) -> str:
     if direct:
         return direct
 
-    # 动态描述型：「高楼龄 · 小面积型」
+    # Dynamic feature-based cluster name (e.g. 'Older · Smaller')
     if name.endswith("型"):
         parts = [p.strip() for p in name[:-1].split("·")]
         translated = [t(p) for p in parts]
         return " · ".join(translated) if lang == "en" else " · ".join(translated) + "型"
 
-    # 动态中间簇：「红磡中价旧楼群」
+    # Dynamic mid-tier cluster name (e.g. 'North Point mid-priced older blocks')
     m = _MID_CLUSTER_RE.match(name)
     if m:
         dist, tier, age = m.groups()
@@ -468,5 +468,5 @@ def t_cluster(name: str) -> str:
 
 
 def locale_table() -> dict[str, str]:
-    """给 scripts/build_locales.py 用：返回需要生成繁體的全量简体文案。"""
+    """Return full Simplified Chinese key table for `scripts/build_locales.py`."""
     return EN

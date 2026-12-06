@@ -1,6 +1,6 @@
-"""评分流水线：筛选 -> 目的地解析 -> 标准化 -> 动态权重 -> TOPSIS -> 排序。
+"""Scoring pipeline: filter -> destination mapping -> normalize -> weights -> TOPSIS -> rank.
 
-界面只调用这里的函数，保证"界面上看到的分数"和"测试里验证的分数"同源。
+The UI calls functions here so displayed scores always match unit tests.
 """
 
 from __future__ import annotations
@@ -17,11 +17,11 @@ from src.weights import (
     preferences_from_shares,
 )
 
-from src.config import INDICATORS  # noqa: E402  （指标列表的唯一来源）
+from src.config import INDICATORS  # noqa: E402  (single source of truth for indicators)
 
 
 def active_dataset(df: pd.DataFrame, destination: str) -> pd.DataFrame:
-    """把宽表解析成当前目的地口径（生成 Peak_Commute_Time 等统一列）。"""
+    """Map wide commute table to the selected destination (Peak_Commute_Time, etc.)."""
     return resolve_destination(df, destination)
 
 
@@ -43,10 +43,10 @@ def score_pool(
     p: dict[str, float],
     reference: pd.DataFrame | None = None,
 ) -> pd.DataFrame:
-    """对候选池打分并排名。
+    """Score and rank the candidate pool.
 
-    reference: 标准化基准，默认用候选池本身。界面传全库（已按目的地解析），
-    这样筛选条件变化时分数仍然可比。
+    reference: normalization baseline (defaults to pool itself; UI passes full
+    destination-mapped dataset so scores stay comparable across filters).
     """
     if pool.empty:
         return pool.assign(Score=[], Rank=[], **{f"Dim_{k}": [] for k in DIMENSION_ORDER})
@@ -64,7 +64,7 @@ def score_pool(
     out["D_minus"] = result["D_minus"]
     for k in DIMENSION_ORDER:
         out[f"Dim_{k}"] = dims[f"Dim_{k}"].round(2)
-    # 用未四舍五入的分数排名，避免两位小数把两套不同的房挤成并列
+    # Rank using unrounded scores to avoid artificial ties at 2 decimal places
     out["Rank"] = result["Score"].rank(ascending=False, method="min").astype(int)
     return out.sort_values(["Rank", "Monthly_Rent"]).reset_index(drop=True)
 
@@ -91,7 +91,7 @@ def explain_listing(
     p: dict[str, float],
     reference: pd.DataFrame,
 ) -> pd.DataFrame:
-    """单套房源的指标级拆解：哪几条指标在拉低得分。"""
+    """Indicator-level breakdown showing which attributes lower a listing's score."""
     pool = scored[scored["Listing_ID"] == listing_id]
     z = minmax_matrix(pool, INDICATORS, reference=reference)
     z.index = pool["Listing_ID"].values
@@ -99,7 +99,7 @@ def explain_listing(
     return contribution_frame(z, w, listing_id)
 
 
-# 极端权重情景的目标维度份额（PRD §6 敏感性测试）
+# Target dimension shares for extreme weight sensitivity scenarios (PRD §6)
 SENSITIVITY_SHARES: dict[str, dict[str, float]] = {
     "通勤 70%": {"cost": 0.10, "quality": 0.10, "commute": 0.70, "life": 0.10},
     "成本 70%": {"cost": 0.70, "quality": 0.10, "commute": 0.10, "life": 0.10},
@@ -108,7 +108,7 @@ SENSITIVITY_SHARES: dict[str, dict[str, float]] = {
 
 
 def sensitivity_scenarios() -> dict[str, dict[str, float]]:
-    """Bump Chart 的横轴：三个画像 + 三个极端权重，共 6 档。"""
+    """Scenarios on the bump chart x-axis: 3 presets + 3 extreme weight profiles."""
     scenarios: dict[str, dict[str, float]] = {}
     for key, preset in PRESETS.items():
         scenarios[f"{key} {preset['short']}"] = dict(preset["p"])
@@ -123,10 +123,10 @@ def score_under_weights(
     scenarios: dict[str, dict[str, float]],
     reference: pd.DataFrame | None = None,
 ) -> pd.DataFrame:
-    """多套权重场景下的排名矩阵，供 Bump Chart 使用（F6）。
+    """Rank matrix across multiple weight scenarios for the bump chart (F6).
 
-    返回 index=Listing_ID，columns=场景名，值为名次（1 为最优）。
-    标准化基准固定为全库，确保名次变化只来自权重。
+    Returns index=Listing_ID, columns=scenario, values=rank (1 = best),
+    normalized against the full dataset so rank shifts reflect weights only.
     """
     active = active_dataset(df, destination)
     ref = active if reference is None else reference

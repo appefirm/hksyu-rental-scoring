@@ -1,15 +1,15 @@
-"""TOPSIS 综合评分（固定理论最优解版本）。
+"""TOPSIS composite scoring (fixed theoretical ideal solution).
 
-PRD §4.2 第三步，按已确认口径采用理论极值：
+PRD §4.2 Step 3 using theoretical extrema:
     v⁺_j = w_j,  v⁻_j = 0
-于是
-    D⁺_i = √Σ (w_j·z_ij − w_j)² = √Σ (w_j·(1 − z_ij))²
-    D⁻_i = √Σ (w_j·z_ij)²
-    Score_i = D⁻ / (D⁺ + D⁻) × 100
+Therefore:
+    D⁺_i = sqrt(sum((w_j * z_ij - w_j)^2)) = sqrt(sum((w_j * (1 - z_ij))^2))
+    D⁻_i = sqrt(sum((w_j * z_ij)^2))
+    Score_i = D⁻ / (D⁺ + D⁻) * 100
 
-相比 min/max 取自当前候选池，理论极值让分数只由房源自身属性决定：
-过滤、增删房源、切换权重画像都不会改变其它房源的 z 值，
-因此 Bump Chart 的名次变化完全来自权重本身。
+Compared with pool-dependent min/max, fixed theoretical bounds ensure each
+listing's score depends solely on its own attributes; filtering, adding/removing
+listings, or switching weight profiles will not shift other listings' z-values.
 """
 
 from __future__ import annotations
@@ -36,7 +36,7 @@ def _to_score(d_plus: pd.Series, d_minus: pd.Series) -> pd.Series:
 
 
 def topsis(z: pd.DataFrame, w: pd.Series) -> pd.DataFrame:
-    """返回 D_plus / D_minus / Score 三列。"""
+    """Return DataFrame with D_plus, D_minus, and Score columns."""
     z = z[w.index]
     d_plus, d_minus = _distances(z, w)
     return pd.DataFrame(
@@ -46,11 +46,10 @@ def topsis(z: pd.DataFrame, w: pd.Series) -> pd.DataFrame:
 
 
 def dimension_scores(z: pd.DataFrame, w: pd.Series) -> pd.DataFrame:
-    """四大维度子得分（0-100），用于雷达图与排行榜分列展示。
+    """Four dimension sub-scores (0-100) for radar charts and ranking columns.
 
-    每个维度内部复用同一套 TOPSIS 公式，因此维度得分与用户权重无关——
-    它回答的是"这套房在该维度上有多强"，而不是"你多看重它"。
-    （距离比在权重同乘一个常数时不变，所以维度权重不影响结果。）
+    Reuses the same TOPSIS formula within each dimension, so dimension sub-scores
+    are independent of user-assigned between-dimension weights.
     """
     out = pd.DataFrame(index=z.index)
     for k in DIMENSION_ORDER:
@@ -64,7 +63,7 @@ def dimension_scores(z: pd.DataFrame, w: pd.Series) -> pd.DataFrame:
 
 
 def contribution_frame(z: pd.DataFrame, w: pd.Series, listing_index) -> pd.DataFrame:
-    """单套房源的指标级贡献拆解：标准化得分、权重、与理想解的差距。"""
+    """Indicator-level breakdown for one listing: normalized score, weight, and gap to ideal."""
     row = z.loc[listing_index]
     v = row * w
     df = pd.DataFrame(

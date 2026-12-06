@@ -1,11 +1,9 @@
-"""从简体原文生成繁體（zh-Hant）词条。
+"""Generate Traditional Chinese (zh-Hant) locale entries from Simplified Chinese.
 
-做法：以 `src/i18n.py` 里 EN 字典的 **key**（也就是简体原文）为准，
-用 OpenCC 的 s2t 规则转成繁體，写到 `src/locales/zh-Hant.json`。
-这样界面只维护「简体 + 英文」两份，繁體永远是机械转换的结果，不会漏词或走神。
+Uses the keys of `EN` in `src/i18n.py` as the Simplified Chinese baseline,
+converts them with OpenCC (`s2t`), and writes `src/locales/zh-Hant.json`.
 
-运行：
-    # opencc 未装进主环境时，先装到项目内的 .deps
+Usage:
     python -m pip install --target .deps opencc-python-reimplemented
     python scripts/build_locales.py
 """
@@ -25,7 +23,7 @@ from opencc import OpenCC  # noqa: E402
 from src.i18n import EN  # noqa: E402
 
 
-# OpenCC 偶尔会给出香港不常用的异体字，这里统一修正为香港常用繁體字形
+# Normalize OpenCC variants to standard Hong Kong Traditional Chinese characters
 POST_FIX = {
     "峯": "峰",
     "裏": "裡",

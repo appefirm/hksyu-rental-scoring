@@ -1,13 +1,7 @@
-"""构造 80 套香港租房示例数据集（可复现，seed=42）。
+"""Generate an 80-listing Hong Kong rental prototype dataset (reproducible, seed=42).
 
-【数据性质】模拟数据，用于系统开发与演示：
-  - 屋苑 / 街道名取自真实香港物业与街道，便于阅读与汇报时对照；
-  - 租金、面积、楼龄按 2026 年市况量级构造，保证 租金/面积 = 尺价 内部自洽；
-  - 通勤时间由"线路 + 高峰期延误系数"模型估算（见 _commute），
-    后续可用真实采集值替换，或运行 scripts/fetch_google_commute.py 回填。
-
-运行：python3 scripts/build_dataset.py
-输出：data/listings.csv
+Note: Legacy synthetic dataset generator kept for reference; `data/listings.csv`
+now holds the 40 verified real-world listings for North Point and Fortress Hill.
 """
 
 from __future__ import annotations
@@ -26,7 +20,7 @@ OUT_PATH = ROOT / "data" / "listings.csv"
 SEED = 42
 
 # --------------------------------------------------------------------------
-# 物业目录：(名称, 类型 0唐楼/1洋楼/2屋苑, 入伙年份, 面积下限, 面积上限, 中心尺价, 是否宝马山半山)
+# Property catalog: (name, type 0=walk-up/1=single/2=estate, year_built, min_area, max_area, base_psf, mid_levels)
 # --------------------------------------------------------------------------
 CATALOG: dict[str, list[tuple]] = {
     "北角": [
@@ -122,10 +116,10 @@ CATALOG: dict[str, list[tuple]] = {
 }
 
 # --------------------------------------------------------------------------
-# 通勤估算模型
-#   off_peak = 0.85 * 步行至站点 + 乘车时间 + 候车 3.5min + 出站步行 4min
-#   am_peak  = off_peak * 高峰延误系数（按片区/线路模式的潮汐拥堵经验值）
-#   pm_peak  = off_peak * 返程延误系数（多数线路较去程略轻）
+# Commute estimation model:
+#   off_peak = 0.85 * access_walk + ride + wait 3.5min + egress 4min
+#   am_peak  = off_peak * peak_delay_factor
+#   pm_peak  = off_peak * return_delay_factor
 # --------------------------------------------------------------------------
 HKSYU_RIDE = {"北角": 6, "炮台山": 13, "鲗鱼涌": 17, "红磡": 26, "湾仔": 22}
 CENTRAL_RIDE = {"北角": 15, "炮台山": 13, "鲗鱼涌": 21, "红磡": 14, "湾仔": 6}
@@ -137,7 +131,7 @@ EGRESS_MIN = 4.0
 
 
 def _trip(district: str, access: float, ride: float, delay: float, rng: random.Random) -> tuple[int, int, int]:
-    """返回 (早高峰, 晚高峰, 平峰) 分钟。"""
+    """Return (AM peak, PM peak, off-peak) minutes."""
     off = round(access * 0.85 + ride + WAIT_MIN + EGRESS_MIN)
     off = max(off, 6)
     am = max(off + 1, round(off * delay * rng.uniform(0.97, 1.03) + rng.uniform(0.0, 0.9)))
@@ -146,7 +140,7 @@ def _trip(district: str, access: float, ride: float, delay: float, rng: random.R
 
 
 def _commute(district: str, access: float, hill: bool, rng: random.Random) -> dict:
-    if hill:  # 宝马山半山：上山靠小巴，去中环要下山转港铁
+    if hill:  # Braemar Hill: minibus uphill to HKSYU, downhill + MTR to Central
         h = _trip(district, access, 2, 1.30, rng)
         c = _trip(district, access, 23, 1.30, rng)
     else:
@@ -164,7 +158,7 @@ def _commute(district: str, access: float, hill: bool, rng: random.Random) -> di
     }
 
 
-# 各类型房源的步行 / 配套基准
+# Walk-time and amenity baselines by building type
 MTR_WALK = {2: (3, 10), 1: (2, 9), 0: (3, 12)}
 SUPERMARKET_WALK = {2: (1, 6), 1: (2, 8), 0: (3, 10)}
 RESTAURANT = {"湾仔": (60, 140), "北角": (50, 120), "炮台山": (40, 100), "鲗鱼涌": (35, 90), "红磡": (40, 110)}
@@ -179,7 +173,7 @@ def build() -> list[dict]:
         for idx, (name, btype, year, lo, hi, upsf, hill) in enumerate(CATALOG[district], start=1):
             area = rng.randrange(int(lo), int(hi) + 1, 5)
 
-            # 小面积单位存在"纳米溢价"：尺价上调
+            # Small units carry a nano-flat psf premium
             local_upsf = float(upsf)
             if area < 200:
                 local_upsf *= 1.32
@@ -190,7 +184,7 @@ def build() -> list[dict]:
             rent = int(round(rent / 100.0)) * 100
             rent = max(7500, min(rent, 34000))
 
-            # 步行至港铁：屋苑有专线/近站，唐楼略远，宝马山半山最远
+            # Walk to MTR: estates have shuttles/close access, walk-ups slightly farther
             mtr_lo, mtr_hi = MTR_WALK[btype]
             if hill:
                 mtr_lo, mtr_hi = 12, 16

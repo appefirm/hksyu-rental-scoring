@@ -1,7 +1,7 @@
-"""现场录入新房源（F7）。
+"""Live listing entry (F7).
 
-原则：现场 Q&A 时讲师/听众通常只报得出「片区 + 月租 + 面积 + 楼龄」，
-其余指标用「同片区 + 同类型」房源的中位数补齐，并在界面上明确标注哪些是估算值。
+During Q&A, users may only know district + rent + area + age; remaining
+indicators are imputed from same-district/same-type medians and flagged in UI.
 """
 
 from __future__ import annotations
@@ -10,7 +10,7 @@ import pandas as pd
 
 from src.config import DISTRICT_CODE
 
-# 需要估算的数值列
+# Numeric columns eligible for peer-median imputation
 ESTIMATE_COLUMNS = [
     "MTR_Walk_Mins",
     "Commute_AM_HKSYU",
@@ -29,7 +29,7 @@ MIN_PEERS = 3
 
 
 def peer_pool(df: pd.DataFrame, district: str, elevator: int) -> pd.DataFrame:
-    """优先用同片区同类型；样本太薄则退回同片区全部。"""
+    """Prefer same district and building type; fall back to district if sample is small."""
     same_district = df[df["District"] == district]
     same_type = same_district[same_district["Elevator_Security"] == elevator]
     return same_type if len(same_type) >= MIN_PEERS else same_district
@@ -41,7 +41,7 @@ def estimate_indicators(df: pd.DataFrame, district: str, elevator: int) -> dict:
 
 
 def _tidy_commute(off: float, gamma: float, pm_ratio: float) -> tuple[float, float, float]:
-    """由平峰耗时 + 延误倍数还原早/晚高峰，并保证 am ≥ off、pm ≥ off。"""
+    """Derive AM/PM commutes from off-peak + delay ratio, keeping am >= off and pm >= off."""
     off = max(1.0, float(off))
     gamma = max(1.0, float(gamma))
     am = max(off, round(off * gamma, 1))
@@ -74,11 +74,11 @@ def compose_listing(
     supermarket: float | None = None,
     restaurants: float | None = None,
 ) -> dict:
-    """合成一行完整记录（schema 与 data/listings.csv 一致）。"""
+    """Build a complete listing record matching the data/listings.csv schema."""
     est = estimate_indicators(df, district, elevator)
     rent, area = float(rent), float(area)
 
-    # 主目的地：优先用用户给的数，缺一项时用邻域延误倍数/平峰耗时反推
+    # Primary destination: use user values first, infer missing values from peer medians
     gamma_main = est[f"Peak_Delay_Ratio_{target_dest}"]
     if off is None and am is not None:
         off = max(1.0, am / max(1.0, gamma_main))
@@ -91,7 +91,7 @@ def compose_listing(
     pm_main = max(off, round(off * pm_ratio, 1))
     gamma_final = am_main / off
 
-    # 另一目的地：直接用邻域中位数，并按同一套规则保证内部一致
+    # Secondary destination: fill from peer medians using the same consistency rules
     other = "Central" if target_dest == "HKSYU" else "HKSYU"
     off_o = max(1.0, est[f"Commute_Off_{other}"])
     am_o, pm_o, gamma_o = _tidy_commute(
@@ -140,7 +140,7 @@ def estimated_fields(
     am: float | None, off: float | None, mtr_walk: float | None,
     supermarket: float | None, restaurants: float | None,
 ) -> list[str]:
-    """返回哪些字段是由系统估算的，用于界面标注。"""
+    """Return field labels that were imputed by the system for UI display."""
     labels = {
         "am": "早高峰通勤",
         "off": "平峰通勤",

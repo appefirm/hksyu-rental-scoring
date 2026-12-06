@@ -1,10 +1,10 @@
-"""数据层：加载、校验、按目的地展开通勤列。
+"""Data layer: load, validate, and expand commute columns by destination.
 
-设计要点
---------
-CSV 采用"双目的地 × 三时段"宽表以支持前端自由切换目标地；
-评分引擎只认识 canonical 列名（Peak_Commute_Time 等），
-由 resolve_destination() 把选中目的地的列重命名后注入，避免算法层感知目的地差异。
+Design notes
+------------
+The CSV stores a wide '2 destinations x 3 time windows' table so the UI can
+switch destinations dynamically. The scoring engine only reads canonical column
+names (Peak_Commute_Time, etc.) mapped by resolve_destination().
 """
 
 from __future__ import annotations
@@ -18,7 +18,7 @@ from src.config import DESTINATIONS, DISTRICTS
 ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_PATH = ROOT / "data" / "listings.csv"
 
-# 原始 CSV 必需列
+# Required columns in the raw CSV
 REQUIRED_COLUMNS: list[str] = [
     "Listing_ID",
     "Property_Name",
@@ -53,7 +53,7 @@ NUMERIC_COLUMNS: list[str] = [c for c in REQUIRED_COLUMNS if c not in {"Listing_
 
 
 def load_listings(path: str | Path | None = None) -> pd.DataFrame:
-    """读取房源 CSV，并统一 dtype。"""
+    """Load listings CSV and normalize column dtypes."""
     path = Path(path) if path else DEFAULT_PATH
     df = pd.read_csv(path, encoding="utf-8-sig")
     df.columns = [c.strip() for c in df.columns]
@@ -75,18 +75,18 @@ def load_listings(path: str | Path | None = None) -> pd.DataFrame:
         if col not in df.columns:
             df[col] = ""
         df[col] = df[col].fillna("").astype(str).str.strip()
-    # Elevator_Security 用于正向标准化，保留为数值
+    # Keep Elevator_Security numeric for positive normalization
     return df.reset_index(drop=True)
 
 
 def resolve_destination(df: pd.DataFrame, dest: str) -> pd.DataFrame:
-    """把目标地的三时段通勤列映射为 canonical 列名。
+    """Map the active destination's 3-window commute columns to canonical names.
 
-    返回副本，新增/覆盖：
-      Peak_Commute_Time    早高峰通勤（用于评分）
-      PM_Commute_Time      晚高峰通勤（用于周期模式图）
-      OffPeak_Commute_Time 平峰通勤（基准）
-      Peak_Delay_Ratio     高峰延误倍数 γ
+    Returns a copy with:
+      Peak_Commute_Time     Morning peak commute (used for scoring)
+      PM_Commute_Time       Evening peak commute (for commute cycle chart)
+      OffPeak_Commute_Time  Off-peak baseline commute
+      Peak_Delay_Ratio      Peak delay multiplier gamma
     """
     if dest not in DESTINATIONS:
         raise ValueError(f"未知目的地：{dest}")
@@ -101,7 +101,7 @@ def resolve_destination(df: pd.DataFrame, dest: str) -> pd.DataFrame:
 
 
 def validate(df: pd.DataFrame) -> list[str]:
-    """返回问题清单；空列表表示通过。"""
+    """Return list of validation issues; empty list means valid."""
     issues: list[str] = []
 
     missing = [c for c in REQUIRED_COLUMNS if c not in df.columns]
@@ -133,14 +133,14 @@ def validate(df: pd.DataFrame) -> list[str]:
     if not dup.empty:
         issues.append(f"Listing_ID 重复：{', '.join(dup.unique()[:5])}")
 
-    # 尺价内部一致性
+    # Unit price consistency check
     if not issues:
         calc = df["Monthly_Rent"] / df["Saleable_Area"]
         bad = (calc - df["Unit_Price_SqFt"]).abs() > 1.0
         if bad.any():
             issues.append(f"尺价与 租金/面积 不一致：{int(bad.sum())} 行")
 
-    # 通勤内部一致性：三时段 > 0，延误倍数 = 早峰/平峰（真实公交时刻表允许早高峰因班次更密略短于平峰）
+    # Commute consistency: positive durations and delay ratio = AM / Off-peak
     for dest in DESTINATIONS:
         am = df[f"Commute_AM_{dest}"]
         pm = df[f"Commute_PM_{dest}"]
@@ -155,7 +155,7 @@ def validate(df: pd.DataFrame) -> list[str]:
 
 
 def dataset_summary(df: pd.DataFrame) -> dict:
-    """概览统计，供 KPI 卡片与自检使用。"""
+    """Summary statistics for KPI cards and sanity checks."""
     return {
         "total": int(len(df)),
         "districts": int(df["District"].nunique()),
