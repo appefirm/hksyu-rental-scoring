@@ -32,7 +32,7 @@ def df():
 
 
 def test_upper_curve_hits_target_and_zero():
-    p = default_params("A")
+    p = default_params()
     t, tol = p["Monthly_Rent"]["target"], p["Monthly_Rent"]["tolerance"]
     u = utility(pd.Series([t - 5000, t, t * (1 + tol / 2), t * (1 + tol), t * 2]),
                 "Monthly_Rent", t, tol)
@@ -44,7 +44,7 @@ def test_upper_curve_hits_target_and_zero():
 
 
 def test_lower_curve_is_mirror():
-    p = default_params("A")
+    p = default_params()
     t, tol = p["Saleable_Area"]["target"], p["Saleable_Area"]["tolerance"]
     u = utility(pd.Series([t + 100, t, t * (1 - tol / 2), t * (1 - tol)]),
                 "Saleable_Area", t, tol)
@@ -54,7 +54,7 @@ def test_lower_curve_is_mirror():
 
 
 def test_step_curve_is_binary():
-    p = default_params("A")
+    p = default_params()
     t = p["Elevator_Security"]["target"]
     u = utility(pd.Series([0, 1, 2]), "Elevator_Security", t, 0.0)
     expected = [1.0 if x >= t else 0.0 for x in (0, 1, 2)]
@@ -65,13 +65,13 @@ def test_step_curve_is_binary():
 
 
 def test_weights_normalise_to_one():
-    w = normalized_weights(default_params("A"))
+    w = normalized_weights(default_params())
     assert w.sum() == pytest.approx(1.0)
     assert (w >= 0).all()
 
 
 def test_disabled_indicator_gets_zero_weight():
-    p = default_params("A")
+    p = default_params()
     p["Peak_Commute_Time"]["enabled"] = False
     w = normalized_weights(p)
     assert w["Peak_Commute_Time"] == 0.0
@@ -80,7 +80,7 @@ def test_disabled_indicator_gets_zero_weight():
 
 
 def test_all_zero_weights_does_not_crash():
-    p = default_params("A")
+    p = default_params()
     for ind in INDICATORS:
         p[ind]["weight"] = 0
     w = normalized_weights(p)
@@ -95,7 +95,7 @@ def test_all_zero_weights_does_not_crash():
 
 def test_saw_of_perfect_listing_is_100():
     u = pd.DataFrame({ind: [1.0, 0.0] for ind in INDICATORS}, index=[0, 1])
-    w = normalized_weights(default_params("A"))
+    w = normalized_weights(default_params())
     saw = aggregate(u, w, "saw")
     assert saw.iloc[0] == pytest.approx(100.0)
     assert saw.iloc[1] == pytest.approx(0.0)
@@ -104,12 +104,12 @@ def test_saw_of_perfect_listing_is_100():
 def test_wpm_punishes_a_single_zero_more_than_saw():
     u = pd.DataFrame({ind: [1.0] for ind in INDICATORS}, index=[0])
     u.iloc[0, 0] = 0.0
-    w = normalized_weights(default_params("A"))
+    w = normalized_weights(default_params())
     assert aggregate(u, w, "wpm").iloc[0] < aggregate(u, w, "saw").iloc[0]
 
 
 def test_all_methods_stay_in_range(df):
-    p = default_params("A")
+    p = default_params()
     u = utility_matrix(df, p)
     w = normalized_weights(p)
     for method in ("topsis", "saw", "wpm"):
@@ -121,7 +121,7 @@ def test_all_methods_stay_in_range(df):
 
 
 def test_ranking_is_sorted_and_unique(df):
-    out = score_listings(df, default_params("A"))
+    out = score_listings(df, default_params())
     assert out["Score"].is_monotonic_decreasing
     assert set(out["Rank"]) == set(range(1, len(out) + 1))
     assert len(out) == len(df)
@@ -134,8 +134,8 @@ def test_profile_changes_the_winner(df):
 
 def test_dimension_scores_ignore_dimension_level_weight(df):
     """Dimension sub-scores depend only on within-dimension relative weights."""
-    p1 = default_params("A")
-    p2 = default_params("A")
+    p1 = default_params()
+    p2 = default_params()
     for ind in ("Peak_Commute_Time", "Peak_Delay_Ratio"):
         p2[ind]["weight"] *= 3
     w1, w2 = normalized_weights(p1), normalized_weights(p2)
@@ -145,7 +145,7 @@ def test_dimension_scores_ignore_dimension_level_weight(df):
 
 
 def test_explain_covers_every_enabled_indicator(df):
-    p = default_params("A")
+    p = default_params()
     exp = explain_listing(df, p, df.iloc[0]["Listing_ID"])
     assert len(exp) == len(INDICATORS)
     assert exp["满意度"].between(0, 1).all()
@@ -155,7 +155,7 @@ def test_explain_covers_every_enabled_indicator(df):
 
 
 def test_frame_roundtrip():
-    p = default_params("B")
+    p = default_params()
     frame = params_frame(p)
     back = frame_to_params(frame, p)
     for ind in INDICATORS:
